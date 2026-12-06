@@ -1,12 +1,9 @@
 /* ------------------------------------------------------------------
    Configuración de la nube (Supabase)
    ------------------------------------------------------------------
-   1. Crea un proyecto gratis en https://supabase.com
-   2. En "Project Settings > API" copia:
-        - Project URL      -> url
-        - anon public key  -> anonKey
-   3. Pega los valores abajo.
-   4. Ejecuta el SQL de SUPABASE-SYNC.sql en el "SQL Editor".
+   Proyecto: ck-gastos
+   Región:   São Paulo (gru1)
+   Plan:     gratuito
 
    La clave "anon" es pública por diseño: solo permite leer/escribir
    las filas que las políticas RLS autoricen. Tus montos viajan
@@ -14,6 +11,6 @@
    solo guarda texto ilegible.
 ------------------------------------------------------------------ */
 window.SYNC_CONFIG = {
-  url: "",
-  anonKey: ""
+  url: "https://nohfnphrwhsifknxxdbc.supabase.co",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5vaGZucGhyd2hzaWZrbnh4ZGJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MTgyOTIsImV4cCI6MjExMjA5NDI5Mn0.uKTyT--PyoX6pIxALWvex1cKbf7rzO0gbykHsYCSAOA"
 };
