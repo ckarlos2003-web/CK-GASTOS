@@ -554,7 +554,10 @@
     S.ui.dot.className = "ck-dot" + (kind === "busy" ? " busy" : kind === "err" ? " err" : "");
     S.ui.statusText.textContent = msg || "Conectado";
     var mdot = document.getElementById("ck-sync-menu-dot");
-    if (mdot) mdot.style.background = kind === "err" ? "#ff5d7d" : kind === "busy" ? "#ffd34d" : "#16d9ab";
+    if (mdot) {
+      mdot.dataset.kind = kind;
+      mdot.style.background = kind === "err" ? "#ff5d7d" : kind === "busy" ? "#ffd34d" : "#16d9ab";
+    }
   }
 
   function updateMetaText() {
