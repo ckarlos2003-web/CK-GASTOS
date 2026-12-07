@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030817">
+<title>Panel de administración · Control de Gastos</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{--bg:#030817;--panel:#0d1528;--line:#20304a;--text:#f5f7fc;--muted:#8fa0ba;--green:#16d9ab;--blue:#31aee5;--pink:#ff6d8f}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 30% 10%,#101a32 0,#030817 46%);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+  .wrap{width:min(1180px,calc(100% - 32px));margin:auto;padding:28px 0 50px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid #253149;padding-bottom:20px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .icon{width:46px;height:46px;border-radius:12px;background:#19caae;color:#072334;font-size:21px;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
+  h1{margin:0;font-size:22px;line-height:1.2}
+  .sub{margin:5px 0 0;color:#6aabde;font-size:13px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid #2b4162;background:#101d33;color:#dbe7f7;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+  .btn:hover{background:#172944}
+  .btn.primary{border-color:#1cbf9c;background:#073b36;color:#19d6a9}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  .stat{background:linear-gradient(150deg,#10182a,#0c1427);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .stat span{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+  .stat strong{font-size:22px;letter-spacing:-.3px}
+  .panel{background:linear-gradient(150deg,#10182a,#0c1427);border:1px solid var(--line);border-radius:16px;margin-top:22px;overflow:hidden}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 19px;border-bottom:1px solid #1e2b43}
+  .panel-head h2{margin:0;font-size:16px}
+  .panel-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+  .table-wrap{overflow:auto}
+  table{width:100%;border-collapse:collapse;min-width:760px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #1b2a42;font-size:12.5px;vertical-align:top}
+  th{color:#9fb0c9;font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;background:#0a1323}
+  tr:last-child td{border-bottom:0}
+  td.mail{font-weight:700;color:#e7eef9;word-break:break-all}
+  .pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.3px}
+  .pill.admin{background:#3b1120;color:#ff8ba6;border:1px solid #7a2340}
+  .pill.user{background:#0e2c32;color:#1bd4a7;border:1px solid #126a64}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:#12233d;border:1px solid #2a3e5b;color:#b9c7dc;border-radius:7px;padding:2px 7px;font-size:10.5px;white-space:nowrap}
+  .muted{color:var(--muted)}
+  .center{padding:48px 20px;text-align:center}
+  .center h1{font-size:22px}
+  .center p{color:var(--muted);font-size:13px;line-height:1.6;max-width:460px;margin:10px auto 20px}
+  .deny{border-color:#7a2340}
+  @media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}header{flex-direction:column}.actions{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="center"><p>Cargando panel…</p></div>
+</div>
+
+<script src="sync-config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CFG = window.SYNC_CONFIG || {};
+  var BASE = (CFG.url || "").replace(/\/+$/, "");
+  var ANON = CFG.anonKey || "";
+  var SESSION_KEY = "ck-auth-session-v1";
+  var S = { user: null, profile: null, timer: null };
+
+  function readSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function writeSession(s) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {} }
+  function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+
+  async function refreshSession() {
+    var s = readSession();
+    if (!s || !s.refresh_token) return false;
+    try {
+      var res = await fetch(BASE + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { apikey: ANON, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: s.refresh_token })
+      });
+      if (!res.ok) { clearSession(); return false; }
+      var d = await res.json();
+      writeSession({
+        access_token: d.access_token,
+        refresh_token: d.refresh_token || s.refresh_token,
+        expires_at: Date.now() + (parseInt(d.expires_in || "3600", 10) - 60) * 1000,
+        user: d.user ? { id: d.user.id, email: d.user.email, meta: d.user.user_metadata } : s.user
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  async function api(path, options) {
+    var s = readSession();
+    if (!s) throw new Error("Sin sesión");
+    if (Date.now() > (s.expires_at || 0) && !(await refreshSession())) throw new Error("Sesión vencida");
+    s = readSession();
+    options = options || {};
+    options.headers = Object.assign({ apikey: ANON, Authorization: "Bearer " + s.access_token }, options.headers || {});
+    var res = await fetch(BASE + path, options);
+    if (res.status === 401) {
+      if (!(await refreshSession())) throw new Error("Sesión vencida");
+      s = readSession();
+      options.headers.Authorization = "Bearer " + s.access_token;
+      res = await fetch(BASE + path, options);
+    }
+    return res;
+  }
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function money(n) {
+    n = Number(n) || 0;
+    return "S/ " + n.toFixed(2);
+  }
+  function fecha(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleString("es-PE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+  function device(ua) {
+    ua = ua || "";
+    if (/Android|iPhone|iPad|Mobile/i.test(ua)) return "Celular";
+    return "PC";
+  }
+  function actionLabel(a) {
+    return ({ login: "Entró", data_update: "Actualizó datos", login_sync: "Vinculó dispositivo" })[a] || a;
+  }
+
+  function show(html) {
+    document.getElementById("app").innerHTML = html;
+  }
+
+  function loginPrompt(msg) {
+    show(
+      '<div class="center">' +
+        '<div class="icon" style="margin:0 auto 14px">▣</div>' +
+        '<h1>Panel de administración</h1>' +
+        '<p>' + esc(msg || "Inicia sesión en la app con tu cuenta de administrador.") + '</p>' +
+        '<a class="btn primary" href="index.html">Ir a la app</a>' +
+      '</div>'
+    );
+  }
+
+  async function getUser() {
+    var s = readSession();
+    if (!s) return null;
+    if (Date.now() > (s.expires_at || 0) && !(await refreshSession())) return null;
+    s = readSession();
+    try {
+      var res = await fetch(BASE + "/auth/v1/user", {
+        headers: { apikey: ANON, Authorization: "Bearer " + s.access_token }
+      });
+      if (res.status === 401) {
+        if (!(await refreshSession())) return null;
+        s = readSession();
+        res = await fetch(BASE + "/auth/v1/user", {
+          headers: { apikey: ANON, Authorization: "Bearer " + s.access_token }
+        });
+      }
+      if (!res.ok) return null;
+      var u = await res.json();
+      s.user = { id: u.id, email: u.email, meta: u.user_metadata || {} };
+      writeSession(s);
+      return u;
+    } catch (e) { return null; }
+  }
+
+  async function load() {
+    var user = await getUser();
+    if (!user) { loginPrompt(); return; }
+    S.user = user;
+
+    var profRes = await api("/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=*");
+    var profs = profRes.ok ? await profRes.json() : [];
+    S.profile = profs && profs[0] ? profs[0] : null;
+
+    if (!S.profile || S.profile.role !== "admin") {
+      show(
+        '<div class="center deny">' +
+          '<div class="icon" style="margin:0 auto 14px">▣</div>' +
+          '<h1>Acceso reservado</h1>' +
+          '<p>Esta página es solo para el administrador de CK-GASTOS.</p>' +
+          '<a class="btn" href="index.html">Volver a la app</a>' +
+        '</div>'
+      );
+      return;
+    }
+
+    var usersRes = await api("/rest/v1/profiles?select=*&order=created_at.asc");
+    var users = usersRes.ok ? await usersRes.json() : [];
+    var dataRes = await api("/rest/v1/user_data?select=user_id,updated_at");
+    var rows = dataRes.ok ? await dataRes.json() : [];
+    var logRes = await api("/rest/v1/activity_log?select=id,user_id,action,detail,created_at&order=created_at.desc&limit=200");
+    var logs = logRes.ok ? await logRes.json() : [];
+
+    var byEmail = {};
+    var dataAt = {};
+    users.forEach(function (u) { byEmail[u.id] = u.email; });
+    rows.forEach(function (r) { dataAt[r.user_id] = r.updated_at; });
+
+    var lastByUser = {};
+    logs.forEach(function (l) {
+      if (!lastByUser[l.user_id]) lastByUser[l.user_id] = l.created_at;
+    });
+
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var hoy = logs.filter(function (l) { return new Date(l.created_at) >= today; }).length;
+    var admins = users.filter(function (u) { return u.role === "admin"; }).length;
+    var last = logs[0] ? logs[0].created_at : null;
+
+    var userRows = users.map(function (u) {
+      var role = u.role === "admin" ? '<span class="pill admin">ADMIN</span>' : '<span class="pill user">USUARIO</span>';
+      return '<tr>' +
+        '<td class="mail">' + esc(u.email || "—") + '</td>' +
+        '<td>' + role + '</td>' +
+        '<td>' + esc(fecha(u.created_at)) + '</td>' +
+        '<td>' + esc(fecha(lastByUser[u.id])) + '</td>' +
+        '<td>' + esc(fecha(dataAt[u.id])) + '</td>' +
+      '</tr>';
+    }).join("");
+
+    var logRows = logs.map(function (l) {
+      var chips = "";
+      if (l.detail && typeof l.detail === "object") {
+        var d = l.detail;
+        if (l.action === "login") {
+          chips = '<span class="chip">' + esc(device(d.ua)) + '</span>';
+        } else if (l.action === "login_sync") {
+          chips = '<span class="chip">' + (d.mode === "download" ? "Bajó datos" : "Subió datos") + '</span>';
+        } else if (l.action === "data_update") {
+          if (d.cuentas != null) chips += '<span class="chip">' + esc(d.cuentas) + ' cuentas</span>';
+          if (d.presupuesto != null) chips += '<span class="chip">' + esc(money(d.presupuesto)) + '</span>';
+          if (d.movimientos != null) chips += '<span class="chip">' + esc(d.movimientos) + ' mov.</span>';
+          if (d.prestamos) chips += '<span class="chip">' + esc(d.prestamos) + ' préstamos</span>';
+          if (d.alimentos) chips += '<span class="chip">' + esc(d.alimentos) + ' alimentos</span>';
+        }
+      }
+      return '<tr>' +
+        '<td class="muted" style="white-space:nowrap">' + esc(fecha(l.created_at)) + '</td>' +
+        '<td class="mail">' + esc(byEmail[l.user_id] || "—") + '</td>' +
+        '<td>' + esc(actionLabel(l.action)) + '</td>' +
+        '<td><div class="chips">' + (chips || '<span class="muted">—</span>') + '</div></td>' +
+      '</tr>';
+    }).join("");
+
+    show(
+      '<header>' +
+        '<div class="brand">' +
+          '<div class="icon">▣</div>' +
+          '<div><h1>Panel de administración</h1>' +
+          '<p class="sub">Accesos y actividad de CK-GASTOS</p></div>' +
+        '</div>' +
+        '<div class="actions">' +
+          '<button class="btn" id="reload">Actualizar</button>' +
+          '<a class="btn" href="index.html">Volver a la app</a>' +
+        '</div>' +
+      '</header>' +
+      '<section class="stats">' +
+        '<div class="stat"><span>Usuarios registrados</span><strong>' + users.length + '</strong></div>' +
+        '<div class="stat"><span>Actividad de hoy</span><strong class="muted" style="color:#31aee5">' + hoy + '</strong></div>' +
+        '<div class="stat"><span>Última actividad</span><strong style="font-size:14px;line-height:1.5">' + esc(fecha(last)) + '</strong></div>' +
+      '</section>' +
+      '<section class="panel">' +
+        '<div class="panel-head"><div><h2>Usuarios</h2><p>' + admins + ' administrador(es) · ' + users.length + ' en total</p></div></div>' +
+        '<div class="table-wrap"><table>' +
+          '<thead><tr><th>Correo</th><th>Rol</th><th>Se registró</th><th>Última actividad</th><th>Datos actualizados</th></tr></thead>' +
+          '<tbody>' + (userRows || '<tr><td colspan="5" class="muted">Todavía no hay usuarios.</td></tr>') + '</tbody>' +
+        '</table></div>' +
+      '</section>' +
+      '<section class="panel">' +
+        '<div class="panel-head"><div><h2>Actividad reciente</h2><p>Últimos 200 eventos</p></div></div>' +
+        '<div class="table-wrap"><table>' +
+          '<thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead>' +
+          '<tbody>' + (logRows || '<tr><td colspan="4" class="muted">Todavía no hay actividad.</td></tr>') + '</tbody>' +
+        '</table></div>' +
+      '</section>'
+    );
+
+    var btn = document.getElementById("reload");
+    if (btn) btn.addEventListener("click", load);
+    clearTimeout(S.timer);
+    S.timer = setTimeout(load, 30000);
+  }
+
+  load().catch(function (e) {
+    console.error("[admin]", e);
+    loginPrompt("No se pudo cargar el panel. Vuelve a iniciar sesión.");
+  });
+})();
+</script>
+</body>
+</html>
