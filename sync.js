@@ -339,15 +339,15 @@
 
   /* ----------------------- interfaz ----------------------- */
   var CSS = [
-    "#ck-sync-fab{position:fixed;right:18px;bottom:18px;z-index:9998;width:54px;height:54px;",
-    "border-radius:50%;border:1px solid #1f8f7c;background:linear-gradient(135deg,#16d9ab,#0d9d84);",
-    "color:#04130f;font-size:23px;line-height:1;cursor:pointer;box-shadow:0 12px 34px #000b;",
-    "display:flex;align-items:center;justify-content:center;padding:0;font-family:Arial,Helvetica,sans-serif}",
-    "#ck-sync-fab:hover{filter:brightness(1.08)}",
-    "#ck-sync-fab[data-state='err']{background:linear-gradient(135deg,#ff6d8f,#c92c50);border-color:#ff9bb2;color:#2a0009}",
-    "#ck-sync-fab[data-state='busy']{background:linear-gradient(135deg,#ffd34d,#e0a800);border-color:#ffe38a;color:#2a1d00}",
-    "#ck-sync-panel{position:fixed;right:18px;bottom:84px;z-index:9999;width:350px;",
-    "max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);overflow:auto;",
+    "#ck-sync-menu{margin:18px 15px 26px;padding-top:14px;border-top:1px solid rgba(255,255,255,.10)}",
+    "#ck-sync-menu .ck-menu-title{font-size:11px;letter-spacing:.12em;color:#7f93b0;font-weight:800;margin:0 0 8px 2px}",
+    "#ck-sync-menu-btn{display:flex;width:100%;align-items:center;gap:9px;box-sizing:border-box;",
+    "background:#12233d;border:1px solid #2a3e5b;color:#dce8f8;border-radius:8px;padding:10px 12px;",
+    "font:700 13px Arial,Helvetica,sans-serif;cursor:pointer;text-align:left}",
+    "#ck-sync-menu-btn:hover{background:#1a3050}",
+    "#ck-sync-menu-dot{width:8px;height:8px;border-radius:50%;background:#7f93b0;flex:0 0 auto}",
+    "#ck-sync-panel{position:fixed;right:18px;bottom:18px;z-index:9999;width:350px;",
+    "max-width:calc(100vw - 24px);max-height:calc(100vh - 40px);overflow:auto;",
     "background:#0b1427;border:1px solid #2b4162;border-radius:16px;box-shadow:0 26px 70px #000d;",
     "color:#e8eefb;font:13px/1.45 Arial,Helvetica,sans-serif;display:none}",
     "#ck-sync-panel.open{display:block}",
@@ -391,8 +391,7 @@
     "#ck-sync-toast.show{opacity:1;transform:translateX(-50%) translateY(4px)}",
     "#ck-sync-toast.warn{border-color:#8a6a13;color:#ffe08a}",
     "#ck-sync-toast.err{border-color:#8a2340;color:#ff9bb2}",
-    "@media(max-width:600px){#ck-sync-panel{right:12px;left:12px;bottom:80px;width:auto}",
-    "#ck-sync-fab{right:14px;bottom:14px}}"
+    "@media(max-width:600px){#ck-sync-panel{right:12px;left:12px;bottom:12px;width:auto}}"
   ].join("");
 
   function buildUI() {
@@ -400,14 +399,6 @@
     style.id = "ck-sync-style";
     style.textContent = CSS;
     document.head.appendChild(style);
-
-    var fab = document.createElement("button");
-    fab.id = "ck-sync-fab";
-    fab.type = "button";
-    fab.title = "Sincronización entre dispositivos";
-    fab.setAttribute("aria-label", "Abrir sincronización");
-    fab.textContent = "☁";
-    document.body.appendChild(fab);
 
     var panel = document.createElement("div");
     panel.id = "ck-sync-panel";
@@ -446,7 +437,6 @@
     document.body.appendChild(panel);
 
     S.ui = {
-      fab: fab,
       panel: panel,
       config: panel.querySelector("#ck-sec-config"),
       code: panel.querySelector("#ck-sec-code"),
@@ -465,10 +455,6 @@
       off: panel.querySelector("#ck-off")
     };
 
-    fab.addEventListener("click", function () {
-      panel.classList.toggle("open");
-      if (panel.classList.contains("open")) refreshUI();
-    });
     panel.querySelector(".ck-close").addEventListener("click", function () {
       panel.classList.remove("open");
     });
@@ -509,16 +495,66 @@
       S.ui.url.value = (S.config && S.config.url) || "";
       S.ui.anon.value = (S.config && S.config.anonKey) || "";
     }
-    S.ui.fab.dataset.state = showActive ? (S.ui.fab.dataset.state || "ok") : "";
-    S.ui.fab.title = showActive ? "Sincronización activa" : "Configurar sincronización";
+    syncMenuDot();
     updateMetaText();
+  }
+
+  function syncMenuDot() {
+    var dot = document.getElementById("ck-sync-menu-dot");
+    if (!dot) return;
+    var kind = S.ui && S.ui.dot ? (S.ui.dot.classList.contains("err") ? "err" : S.ui.dot.classList.contains("busy") ? "busy" : "ok") : "";
+    if (dot.dataset.kind === kind) return;
+    dot.dataset.kind = kind;
+    dot.style.background = kind === "err" ? "#ff5d7d" : kind === "busy" ? "#ffd34d" : S.code ? "#16d9ab" : "#7f93b0";
+  }
+
+  function openSyncPanel() {
+    if (!S.ui.panel) return;
+    var bd = document.querySelector(".drawer-backdrop");
+    if (bd) bd.click();
+    setTimeout(function () {
+      S.ui.panel.classList.add("open");
+      refreshUI();
+    }, 140);
+  }
+
+  function mountMenuEntry() {
+    var nav = document.querySelector(".module-menu");
+    if (!nav) return;
+    var old = document.getElementById("ck-sync-menu");
+    if (old && nav.contains(old)) return;
+    var wrap = document.createElement("div");
+    wrap.id = "ck-sync-menu";
+    wrap.style.order = "99";
+    wrap.innerHTML =
+      '<div class="ck-menu-title">SINCRONIZACIÓN</div>' +
+      '<button type="button" id="ck-sync-menu-btn">' +
+        '<span style="font-size:15px;line-height:1">☁</span>' +
+        '<span style="flex:1">Sincronización</span>' +
+        '<span id="ck-sync-menu-dot"></span>' +
+      '</button>';
+    nav.appendChild(wrap);
+    wrap.querySelector("#ck-sync-menu-btn").addEventListener("click", openSyncPanel);
+    syncMenuDot();
+  }
+
+  function watchMenu() {
+    mountMenuEntry();
+    if (!window.MutationObserver) return;
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () { pending = false; mountMenuEntry(); }, 80);
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
   function setStatus(kind, msg) {
     if (!S.ui.dot) return;
     S.ui.dot.className = "ck-dot" + (kind === "busy" ? " busy" : kind === "err" ? " err" : "");
     S.ui.statusText.textContent = msg || "Conectado";
-    S.ui.fab.dataset.state = kind === "err" ? "err" : kind === "busy" ? "busy" : "ok";
+    var mdot = document.getElementById("ck-sync-menu-dot");
+    if (mdot) mdot.style.background = kind === "err" ? "#ff5d7d" : kind === "busy" ? "#ffd34d" : "#16d9ab";
   }
 
   function updateMetaText() {
@@ -627,6 +663,7 @@
     S.config = getConfig();
     S.meta = readJSON(META_KEY, {});
     buildUI();
+    watchMenu();
     var saved = "";
     try { saved = localStorage.getItem(CODE_KEY) || ""; } catch (e) {}
     if (hasConfig() && saved) {
