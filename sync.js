@@ -339,13 +339,6 @@
 
   /* ----------------------- interfaz ----------------------- */
   var CSS = [
-    "#ck-sync-menu{margin:18px 15px 26px;padding-top:14px;border-top:1px solid rgba(255,255,255,.10)}",
-    "#ck-sync-menu .ck-menu-title{font-size:11px;letter-spacing:.12em;color:#7f93b0;font-weight:800;margin:0 0 8px 2px}",
-    "#ck-sync-menu-btn{display:flex;width:100%;align-items:center;gap:9px;box-sizing:border-box;",
-    "background:#12233d;border:1px solid #2a3e5b;color:#dce8f8;border-radius:8px;padding:10px 12px;",
-    "font:700 13px Arial,Helvetica,sans-serif;cursor:pointer;text-align:left}",
-    "#ck-sync-menu-btn:hover{background:#1a3050}",
-    "#ck-sync-menu-dot{width:8px;height:8px;border-radius:50%;background:#7f93b0;flex:0 0 auto}",
     "#ck-sync-panel{position:fixed;right:18px;bottom:18px;z-index:9999;width:350px;",
     "max-width:calc(100vw - 24px);max-height:calc(100vh - 40px);overflow:auto;",
     "background:#0b1427;border:1px solid #2b4162;border-radius:16px;box-shadow:0 26px 70px #000d;",
@@ -455,11 +448,9 @@
       off: panel.querySelector("#ck-off")
     };
 
-    panel.querySelector(".ck-close").addEventListener("click", function () {
-      panel.classList.remove("open");
-    });
+    panel.querySelector(".ck-close").addEventListener("click", closeSyncPanel);
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") panel.classList.remove("open");
+      if (e.key === "Escape") closeSyncPanel();
     });
 
     S.ui.saveConfig.addEventListener("click", function () {
@@ -495,69 +486,41 @@
       S.ui.url.value = (S.config && S.config.url) || "";
       S.ui.anon.value = (S.config && S.config.anonKey) || "";
     }
-    syncMenuDot();
     updateMetaText();
-  }
-
-  function syncMenuDot() {
-    var dot = document.getElementById("ck-sync-menu-dot");
-    if (!dot) return;
-    var kind = S.ui && S.ui.dot ? (S.ui.dot.classList.contains("err") ? "err" : S.ui.dot.classList.contains("busy") ? "busy" : "ok") : "";
-    if (dot.dataset.kind === kind) return;
-    dot.dataset.kind = kind;
-    dot.style.background = kind === "err" ? "#ff5d7d" : kind === "busy" ? "#ffd34d" : S.code ? "#16d9ab" : "#7f93b0";
   }
 
   function openSyncPanel() {
     if (!S.ui.panel) return;
-    var bd = document.querySelector(".drawer-backdrop");
-    if (bd) bd.click();
-    setTimeout(function () {
-      S.ui.panel.classList.add("open");
-      refreshUI();
-    }, 140);
+    S.ui.panel.classList.add("open");
+    refreshUI();
   }
 
-  function mountMenuEntry() {
-    var nav = document.querySelector(".module-menu");
-    if (!nav) return;
-    var old = document.getElementById("ck-sync-menu");
-    if (old && nav.contains(old)) return;
-    var wrap = document.createElement("div");
-    wrap.id = "ck-sync-menu";
-    wrap.style.order = "99";
-    wrap.innerHTML =
-      '<div class="ck-menu-title">SINCRONIZACIÓN</div>' +
-      '<button type="button" id="ck-sync-menu-btn">' +
-        '<span style="font-size:15px;line-height:1">☁</span>' +
-        '<span style="flex:1">Sincronización</span>' +
-        '<span id="ck-sync-menu-dot"></span>' +
-      '</button>';
-    nav.appendChild(wrap);
-    wrap.querySelector("#ck-sync-menu-btn").addEventListener("click", openSyncPanel);
-    syncMenuDot();
+  function closeSyncPanel() {
+    if (!S.ui.panel) return;
+    S.ui.panel.classList.remove("open");
+    if (location.hash === "#sync") {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    }
   }
 
-  function watchMenu() {
-    mountMenuEntry();
-    if (!window.MutationObserver) return;
-    var pending = false;
-    new MutationObserver(function () {
-      if (pending) return;
-      pending = true;
-      setTimeout(function () { pending = false; mountMenuEntry(); }, 80);
-    }).observe(document.body, { childList: true, subtree: true });
+  /* Acceso discreto: URL con #sync o Ctrl+Alt+S. No se muestra en el menú. */
+  function setupHiddenAccess() {
+    if (location.hash === "#sync") openSyncPanel();
+    window.addEventListener("hashchange", function () {
+      if (location.hash === "#sync") openSyncPanel();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey && e.altKey && (e.key === "s" || e.key === "S")) {
+        e.preventDefault();
+        S.ui.panel.classList.contains("open") ? closeSyncPanel() : openSyncPanel();
+      }
+    });
   }
 
   function setStatus(kind, msg) {
     if (!S.ui.dot) return;
     S.ui.dot.className = "ck-dot" + (kind === "busy" ? " busy" : kind === "err" ? " err" : "");
     S.ui.statusText.textContent = msg || "Conectado";
-    var mdot = document.getElementById("ck-sync-menu-dot");
-    if (mdot) {
-      mdot.dataset.kind = kind;
-      mdot.style.background = kind === "err" ? "#ff5d7d" : kind === "busy" ? "#ffd34d" : "#16d9ab";
-    }
   }
 
   function updateMetaText() {
@@ -666,7 +629,7 @@
     S.config = getConfig();
     S.meta = readJSON(META_KEY, {});
     buildUI();
-    watchMenu();
+    setupHiddenAccess();
     var saved = "";
     try { saved = localStorage.getItem(CODE_KEY) || ""; } catch (e) {}
     if (hasConfig() && saved) {

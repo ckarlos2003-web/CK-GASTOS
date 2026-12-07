@@ -5,13 +5,18 @@ São Paulo, plan gratuito. No hay que crear nada más.
 
 ## Cómo activarla (solo una vez por dispositivo)
 
-1. Abre la app y pulsa el botón **☁** (abajo a la derecha).
+La sincronización es **interna**: no hay botón ni opción visible en la app.
+
+1. Abre la app con **`#sync` al final de la dirección**, por ejemplo:
+   `https://gastos-jet-two.vercel.app/#sync`
+   (en PC también sirve **Ctrl + Alt + S**).
 2. Escribe una **clave de sincronización** larga (mínimo 8 caracteres).
    - En el **primer** dispositivo: marca “Subir y reemplazar la nube” y pulsa
      **Activar sincronización**.
    - En el **celular** (y demás equipos): escribe **la misma clave**, deja la
      casilla **sin marcar** y pulsa **Activar**.
 3. Listo: verás “Todo sincronizado” y la hora de la última sincronización.
+   Cierra el panel con la **×**, con **Escape** o tocando fuera.
 
 > Usa la misma clave en todos tus dispositivos y guárdala en un lugar seguro.
 > Si la pierdes, los datos de la nube no se pueden descifrar (siempre queda la
