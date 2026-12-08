@@ -70,6 +70,14 @@ input,select,textarea{ color-scheme:dark; }
 }
 
 /* --------------------------- encabezado ------------------------------- */
+#ck-user .ck-user-btn{
+  overflow:hidden !important;
+}
+#ck-user .ck-user-btn img{
+  border-radius:50% !important;
+  display:block;
+}
+
 @media (min-width:701px) and (max-width:1024px){
   .app-shell .topbar{ flex-wrap:wrap; gap:12px 16px; align-items:center; }
   .app-shell .brand-group{ flex:1 1 340px; }
@@ -169,11 +177,20 @@ input,select,textarea{ color-scheme:dark; }
   .app-shell #ck-user{
     grid-area:user;
     justify-self:end;
+    position:static !important;
+    top:auto !important;
+    right:auto !important;
+    margin:0 !important;
   }
   .app-shell .ck-user-btn{
     width:44px !important;
     height:44px !important;
     border-radius:50% !important;
+    overflow:hidden;
+  }
+  .app-shell .ck-user-btn img{
+    border-radius:50%;
+    display:block;
   }
 
   /* separación pareja entre bloques */
