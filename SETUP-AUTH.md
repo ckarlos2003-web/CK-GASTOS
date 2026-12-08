@@ -8,6 +8,8 @@ Guía de lo que ya quedó configurado y cómo funciona.
 
 - **Entrar con Google.** Al abrir la app aparece una pantalla con “Continuar con Google”.
   Sin iniciar sesión no se ven los datos.
+  La sesión dura mientras el navegador esté abierto: si cierras el navegador o la app,
+  al volver a entrar se pide la cuenta otra vez. Recargar la página no la pide.
 - **Cada usuario tiene sus propios datos.** Todo se guarda en Supabase en la tabla
   `user_data`, protegida con RLS: nadie puede leer los datos de otra persona.
 - **Sincronización automática.** Los cambios que haces en la PC suben solos y se bajan

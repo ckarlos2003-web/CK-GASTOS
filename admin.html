@@ -64,12 +64,40 @@
 
   function readSession() {
     try {
-      var raw = localStorage.getItem(SESSION_KEY);
-      return raw ? JSON.parse(raw) : null;
+      var raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      return s && s.access_token ? s : null;
     } catch (e) { return null; }
   }
-  function writeSession(s) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {} }
-  function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+  function writeSession(s) { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {} }
+  function clearSession() {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function consumeHash() {
+    var h = (location.hash || "").replace(/^#/, "");
+    if (!h) return false;
+    var p;
+    try { p = new URLSearchParams(h); } catch (e) { return false; }
+    var token = p.get("access_token");
+    if (!token) return false;
+    var expires = parseInt(p.get("expires_in") || "3600", 10);
+    writeSession({
+      access_token: token,
+      refresh_token: p.get("refresh_token") || "",
+      expires_at: Date.now() + Math.max(60, expires - 60) * 1000
+    });
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    return true;
+  }
+
+  function loginWithGoogle() {
+    var redirect = location.origin + location.pathname;
+    location.href = BASE + "/auth/v1/authorize?provider=google&redirect_to=" +
+      encodeURIComponent(redirect);
+  }
 
   async function refreshSession() {
     var s = readSession();
@@ -156,10 +184,13 @@
       '<div class="center">' +
         '<div class="icon" style="margin:0 auto 14px">▣</div>' +
         '<h1>Panel de administración</h1>' +
-        '<p>' + esc(msg || "Inicia sesión en la app con tu cuenta de administrador.") + '</p>' +
-        '<a class="btn primary" href="index.html">Ir a la app</a>' +
+        '<p>' + esc(msg || "Inicia sesión con tu cuenta de administrador para ver el panel.") + '</p>' +
+        '<button class="btn primary" id="gate-google" style="margin-right:8px">Continuar con Google</button>' +
+        '<a class="btn" href="index.html">Ir a la app</a>' +
       '</div>'
     );
+    var b = document.getElementById("gate-google");
+    if (b) b.addEventListener("click", loginWithGoogle);
   }
 
   async function getUser() {
@@ -187,6 +218,8 @@
   }
 
   async function load() {
+    consumeHash();
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     var user = await getUser();
     if (!user) { loginPrompt(); return; }
     S.user = user;

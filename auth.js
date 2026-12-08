@@ -54,12 +54,22 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
   }
   function readSession() {
-    var s = readJSON(SESSION_KEY, null);
-    if (!s || !s.access_token) return null;
-    return s;
+    // La sesión vive solo mientras el navegador esté abierto: al cerrar la
+    // app o el navegador, se vuelve a pedir la cuenta de Google.
+    try {
+      var raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      return s && s.access_token ? s : null;
+    } catch (e) {
+      return null;
+    }
   }
-  function writeSession(s) { writeJSON(SESSION_KEY, s); }
+  function writeSession(s) {
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+  }
   function clearSession() {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
     try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   }
 
@@ -682,6 +692,8 @@
   /* -------------------------------- inicio --------------------------------- */
   async function init() {
     var hadHash = consumeHash();
+    // Limpia la sesión antigua que quedaba guardada para siempre.
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     var s = readSession();
     if (!s) {
       var err = "";
