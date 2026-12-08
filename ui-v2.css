@@ -1,0 +1,431 @@
+/* ============================================================
+   CK-GASTOS · UI v2
+   Capa de diseño que se carga después de los estilos de la app.
+   Ordena espacios, tipografía, tarjetas, tablas, formularios y
+   el encabezado en PC, laptop, tablet, Android e iOS.
+   ============================================================ */
+
+:root{
+  --v2-bg:#030817;
+  --v2-panel:#0b1424;
+  --v2-panel-2:#0e1a2c;
+  --v2-line:#22334d;
+  --v2-line-soft:#182740;
+  --v2-text:#eef4fd;
+  --v2-muted:#94a8c4;
+  --v2-green:#17d8aa;
+  --v2-blue:#36b4e9;
+  --v2-red:#ff6d8f;
+  --v2-yellow:#ffc229;
+  --v2-radius:16px;
+  --v2-shadow:0 18px 44px rgba(0,0,0,.30);
+  --v2-safe-bottom:env(safe-area-inset-bottom, 0px);
+}
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  background:
+    radial-gradient(1200px 560px at 12% -12%, rgba(24,120,158,.20), transparent 62%),
+    radial-gradient(900px 520px at 112% 4%, rgba(96,52,168,.18), transparent 58%),
+    var(--v2-bg) !important;
+  background-attachment:fixed !important;
+  color:var(--v2-text);
+}
+
+input,select,textarea{ color-scheme:dark; }
+
+:where(a,button,input,select,textarea):focus-visible{
+  outline:2px solid var(--v2-green);
+  outline-offset:2px;
+}
+
+/* ------------------------- estructura general ------------------------- */
+.app-shell{
+  padding-bottom:calc(40px + var(--v2-safe-bottom)) !important;
+}
+
+.app-shell .control-card,
+.app-shell .advisor-card,
+.app-shell .card-side,
+.app-shell .chart-panel,
+.app-shell .dashboard-panel,
+.app-shell .loan-list-card,
+.app-shell .food-hero{
+  border-radius:var(--v2-radius) !important;
+  border-color:var(--v2-line) !important;
+  box-shadow:var(--v2-shadow);
+}
+
+.app-shell .eyebrow{ letter-spacing:.8px; }
+
+.app-shell .section-title h2,
+.app-shell .control-heading h2{ letter-spacing:-.3px; }
+
+.app-shell .charts-grid,
+.app-shell .dashboard-grid,
+.app-shell .annual-grid,
+.app-shell .cards-layout{
+  gap:16px !important;
+}
+
+/* --------------------------- encabezado ------------------------------- */
+@media (min-width:701px) and (max-width:1024px){
+  .app-shell .topbar{ flex-wrap:wrap; gap:12px 16px; align-items:center; }
+  .app-shell .brand-group{ flex:1 1 340px; }
+  .app-shell .date-control{ margin-top:0; }
+  .app-shell #ck-user{ margin-left:auto; }
+  .app-shell .charts-grid,
+  .app-shell .dashboard-grid,
+  .app-shell .annual-grid,
+  .app-shell .cards-layout{ grid-template-columns:1fr !important; }
+}
+
+@media (max-width:700px){
+  .app-shell{
+    width:calc(100% - 20px) !important;
+    padding-top:10px !important;
+  }
+
+  .app-shell .topbar{
+    display:grid !important;
+    grid-template-columns:44px minmax(0,1fr) 44px;
+    grid-template-areas:"menu brand user" "date date date";
+    align-items:center;
+    gap:10px 12px;
+    min-height:0 !important;
+    padding:12px !important;
+    padding-bottom:12px !important;
+    background:linear-gradient(180deg,rgba(13,22,40,.97),rgba(8,15,28,.93)) !important;
+    border:1px solid var(--v2-line) !important;
+    border-radius:18px;
+    box-shadow:0 12px 28px rgba(0,0,0,.25);
+  }
+
+  .app-shell .brand-group{ display:contents !important; }
+
+  .app-shell .modules-button{
+    grid-area:menu;
+    width:44px !important;
+    height:44px !important;
+    padding:0 !important;
+    font-size:0 !important;
+    line-height:1;
+    border-radius:12px;
+    display:grid !important;
+    place-items:center;
+    background:#111d33 !important;
+    border:1px solid #2c405f !important;
+  }
+  .app-shell .modules-button::before{
+    content:"\2630";
+    font-size:20px;
+    font-weight:900;
+    color:#fff;
+  }
+  .app-shell .modules-button span{ display:none !important; }
+
+  .app-shell .module-icon{ display:none !important; }
+
+  .app-shell .brand-group > div:last-child{
+    grid-area:brand;
+    min-width:0;
+  }
+  .app-shell .brand-group h1{
+    font-size:18px !important;
+    line-height:1.2 !important;
+    margin:0 !important;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .app-shell .brand-group p{
+    margin:3px 0 0 !important;
+    font-size:11px !important;
+    line-height:1.3 !important;
+    color:#7fb6e2;
+    display:-webkit-box;
+    -webkit-line-clamp:1;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+
+  .app-shell .date-control{
+    grid-area:date;
+    width:100%;
+    margin:0 !important;
+    padding:9px 12px !important;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    font-size:12px !important;
+    border-radius:12px;
+    background:#0a1424 !important;
+    border:1px solid #1e2e46 !important;
+  }
+  .app-shell .date-control strong{ margin-left:2px !important; }
+
+  .app-shell #ck-user{
+    grid-area:user;
+    justify-self:end;
+  }
+  .app-shell .ck-user-btn{
+    width:44px !important;
+    height:44px !important;
+    border-radius:50% !important;
+  }
+
+  /* separación pareja entre bloques */
+  .app-shell > section,
+  .app-shell > article{ margin-top:14px !important; }
+
+  .app-shell .control-card,
+  .app-shell .advisor-card,
+  .app-shell .card-side,
+  .app-shell .dashboard-panel,
+  .app-shell .chart-panel,
+  .app-shell .food-hero{ padding:16px !important; }
+
+  .app-shell .control-heading{
+    padding:0 0 12px !important;
+    flex-direction:column;
+    align-items:flex-start !important;
+    gap:10px !important;
+  }
+  .app-shell .control-heading h2{ font-size:19px !important; line-height:1.25 !important; }
+  .app-shell .control-heading p{ font-size:12px !important; line-height:1.45; }
+  .app-shell .legend{ flex-wrap:wrap; gap:6px 10px; font-size:10px !important; }
+
+  .app-shell .section-title{
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:space-between;
+    gap:10px !important;
+  }
+  .app-shell .section-title h2{ font-size:18px !important; margin:0; }
+  .app-shell .section-title p{ font-size:11px !important; margin:3px 0 0 !important; }
+
+  .app-shell .charts-grid,
+  .app-shell .dashboard-grid,
+  .app-shell .annual-grid,
+  .app-shell .cards-layout{
+    grid-template-columns:1fr !important;
+    gap:14px !important;
+    margin-top:14px !important;
+  }
+
+  /* estadísticas: dos columnas parejas */
+  .app-shell .advisor-stats,
+  .app-shell .dashboard-stats,
+  .app-shell .loan-summary,
+  .app-shell .food-kpis{
+    grid-template-columns:1fr 1fr !important;
+    gap:10px !important;
+  }
+  .app-shell .advisor-stats > div,
+  .app-shell .dashboard-stats > div,
+  .app-shell .loan-summary > div,
+  .app-shell .food-kpis > div{
+    min-width:0;
+    padding:12px !important;
+    border-radius:12px !important;
+  }
+  .app-shell .advisor-stats > div:last-child,
+  .app-shell .food-kpis > div:last-child{ grid-column:1 / -1; }
+  .app-shell .advisor-stats strong,
+  .app-shell .dashboard-stats strong{ font-size:16px !important; }
+  .app-shell .food-kpis strong{ font-size:18px !important; }
+
+  /* gráficos compactos */
+  .app-shell .chart-panel{ min-height:0 !important; }
+  .app-shell .chart-head{ flex-direction:row; align-items:center; gap:8px; }
+  .app-shell .bar-chart{
+    height:150px !important;
+    gap:10px !important;
+    padding:14px 2px 0 !important;
+  }
+  .app-shell .bar-track{ height:104px !important; }
+  .app-shell .bar-column strong{ font-size:10px !important; }
+  .app-shell .bar-column span{ height:24px !important; font-size:9px !important; line-height:1.15; }
+
+  /* formularios */
+  .app-shell .food-form,
+  .app-shell .move-form,
+  .app-shell .loan-form-clean,
+  .app-shell .saving-row,
+  .app-shell .add-card{
+    gap:12px !important;
+  }
+  .app-shell .food-form{ padding:0 !important; }
+  .app-shell .loan-calculation-clean{ padding:14px 0 0 !important; }
+
+  .app-shell .food-form button,
+  .app-shell .move-form button,
+  .app-shell .loan-form-clean button,
+  .app-shell .saving-row button,
+  .app-shell .save-saving,
+  .app-shell .loan-action,
+  .app-shell .new-loan-clean{
+    min-height:46px;
+    border-radius:11px !important;
+  }
+
+  .app-shell input,
+  .app-shell select,
+  .app-shell textarea{ font-size:16px !important; }
+
+  /* pie */
+  .app-shell footer{
+    flex-direction:column;
+    align-items:stretch !important;
+    gap:12px !important;
+    padding-top:22px !important;
+    padding-bottom:calc(8px + var(--v2-safe-bottom));
+  }
+  .app-shell footer > div{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .app-shell footer button{
+    flex:1 1 auto;
+    min-height:42px;
+    margin-right:0 !important;
+  }
+  .app-shell footer .sync{ margin-left:0 !important; }
+}
+
+@media (max-width:560px){
+  /* una sola columna en formularios para que nada quede apretado */
+  .app-shell .food-form,
+  .app-shell .move-form,
+  .app-shell .loan-form-clean,
+  .app-shell .saving-row,
+  .app-shell .add-card{
+    grid-template-columns:1fr !important;
+  }
+  .app-shell .food-form > *,
+  .app-shell .move-form > *,
+  .app-shell .loan-form-clean > *,
+  .app-shell .saving-row > *,
+  .app-shell .add-card > *{
+    grid-column:1 / -1 !important;
+  }
+  .app-shell .loan-calculation-clean{
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+  }
+}
+
+/* ----------------------------- menú ----------------------------------- */
+.module-menu{
+  max-height:min(82vh, 640px);
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+@media (max-width:700px){
+  .module-menu{
+    left:10px !important;
+    right:10px !important;
+    width:auto !important;
+    max-width:none !important;
+    margin-top:-8px !important;
+    padding:14px !important;
+    border-radius:18px !important;
+    max-height:calc(100dvh - 110px) !important;
+    box-shadow:0 30px 80px rgba(0,0,0,.62) !important;
+  }
+  .module-menu button{
+    padding:13px 12px !important;
+    font-size:14px !important;
+    border-radius:10px !important;
+  }
+  .module-menu .drawer-close{
+    width:40px !important;
+    height:40px !important;
+    top:8px !important;
+    right:8px !important;
+  }
+}
+
+/* --------------------- tablas como tarjetas (móvil) -------------------- */
+@media (max-width:700px){
+  table.ck-mobile{
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    border:0 !important;
+  }
+  table.ck-mobile thead{ display:none !important; }
+  table.ck-mobile tbody{ display:grid; gap:10px; }
+  table.ck-mobile tr{
+    display:block !important;
+    background:linear-gradient(180deg,#0d1829,#0b1424);
+    border:1px solid var(--v2-line);
+    border-radius:14px;
+    padding:4px 12px;
+    box-shadow:0 8px 18px rgba(0,0,0,.16);
+  }
+  table.ck-mobile td{
+    display:flex !important;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    width:auto !important;
+    padding:9px 0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    text-align:right !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere;
+    font-size:13px !important;
+  }
+  table.ck-mobile td + td{
+    border-top:1px dashed var(--v2-line-soft) !important;
+  }
+  table.ck-mobile td::before{
+    content:attr(data-ck-label);
+    flex:0 0 auto;
+    color:var(--v2-muted);
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.6px;
+    text-transform:uppercase;
+    text-align:left;
+  }
+  table.ck-mobile td[data-ck-label=""]{ justify-content:flex-end; }
+  table.ck-mobile td[data-ck-label=""]::before{ display:none; }
+
+  table.ck-mobile td[colspan]{
+    justify-content:flex-start;
+    text-align:left !important;
+    color:var(--v2-muted);
+    font-weight:700;
+  }
+  table.ck-mobile td[colspan]::before{ display:none; }
+
+  table.ck-mobile td button{
+    min-height:36px;
+    border-radius:8px;
+  }
+
+  .table-wrap{
+    overflow:visible !important;
+    max-width:100% !important;
+    padding:0 !important;
+  }
+}
+
+/* ------------------------- panel de admin ----------------------------- */
+@media (max-width:700px){
+  .wrap{ padding-top:18px !important; padding-bottom:calc(36px + var(--v2-safe-bottom)) !important; }
+  .wrap .panel{ border-radius:16px !important; }
+  .wrap .stats{ gap:10px !important; }
+  .wrap .stat{ padding:13px !important; border-radius:13px !important; }
+  .wrap .stat strong{ font-size:18px !important; }
+  .wrap .panel-head{ padding:15px !important; }
+  .wrap .actions .btn{ flex:1 1 auto; text-align:center; min-height:42px; display:inline-flex; align-items:center; justify-content:center; }
+}
