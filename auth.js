@@ -31,6 +31,7 @@
     lastRemoteAt: 0,
     applying: false,
     busy: false,
+    dirty: false,
     watcher: null,
     timer: null,
     pushTimer: null,
@@ -266,6 +267,7 @@
       S.lastSeen = json;
       if (row && row.updated_at) S.lastRemoteAt = Date.parse(row.updated_at) || S.lastRemoteAt;
       maybeLogUpdate(data);
+      S.dirty = false;
       return true;
     } catch (e) {
       console.warn("[cuenta] guardar:", e.message);
@@ -294,6 +296,8 @@
   async function pull() {
     if (!S.user || S.busy || !navigator.onLine) return;
     if (document.visibilityState !== "visible" && !S.pendingPull) return;
+    // Si hay cambios locales sin subir, primero se guardan para no pisarlos.
+    if (S.dirty) { await push(true); return; }
     try {
       var row = await getRemote();
       if (!row) return;
@@ -327,6 +331,7 @@
     if (S.lastSeen === null) { S.lastSeen = json; return; }
     if (json === S.lastSeen) return;
     S.lastSeen = json;
+    S.dirty = true;
     clearTimeout(S.pushTimer);
     S.pushTimer = setTimeout(function () { push(true); }, PUSH_MS);
   }
@@ -344,7 +349,10 @@
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") pull();
       });
-      window.addEventListener("online", function () { pull(); push(false); });
+      window.addEventListener("online", function () {
+        if (S.dirty) push(true);
+        else pull();
+      });
     }
     setTimeout(pull, 2500);
   }
