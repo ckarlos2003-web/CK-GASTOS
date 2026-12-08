@@ -454,7 +454,9 @@ input,select,textarea{ color-scheme:dark; }
     justify-content:flex-start;
     gap:2px;
     width:auto !important;
-    min-width:0;
+    min-width:0 !important;
+    height:auto !important;
+    min-height:0 !important;
     padding:5px 0 !important;
     border:0 !important;
     border-radius:0 !important;
