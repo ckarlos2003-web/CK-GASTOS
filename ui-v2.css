@@ -487,6 +487,11 @@ input,select,textarea{ color-scheme:dark; }
   table.ck-mobile td .money-input,
   table.ck-mobile td .money-input.balance-input{ width:100% !important; max-width:100% !important; }
   table.ck-mobile td .money-input input{ width:100% !important; }
+  table.ck-mobile td .money-input span{
+    white-space:nowrap;
+    flex:0 0 auto;
+    padding-left:2px;
+  }
 
   /* textos largos ocupan toda la fila */
   table.ck-mobile td[data-ck-label="DETALLE"],
