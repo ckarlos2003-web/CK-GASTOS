@@ -581,6 +581,72 @@
     }
   }
 
+  /* ------------------------------ equipos ---------------------------------- */
+  var DEVICE_KEY = "ck-device-id-v1";
+
+  function getDeviceId() {
+    var id = "";
+    try { id = localStorage.getItem(DEVICE_KEY) || ""; } catch (e) {}
+    if (id) return { id: id, fresh: false };
+    id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem(DEVICE_KEY, id); } catch (e) {}
+    return { id: id, fresh: true };
+  }
+
+  function detectDevice() {
+    var ua = navigator.userAgent || "";
+    var platform = "Otro", kind = "pc", browser = "Navegador";
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1)) {
+      platform = "iPadOS"; kind = "tablet";
+    } else if (/iPhone|iPod/.test(ua)) {
+      platform = "iOS"; kind = "celular";
+    } else if (/Android/.test(ua)) {
+      platform = "Android"; kind = /Mobile/.test(ua) ? "celular" : "tablet";
+    } else if (/Windows/.test(ua)) {
+      platform = "Windows"; kind = "pc";
+    } else if (/Macintosh|Mac OS X/.test(ua)) {
+      platform = "macOS"; kind = "laptop";
+    } else if (/CrOS/.test(ua)) {
+      platform = "ChromeOS"; kind = "laptop";
+    } else if (/Linux/.test(ua)) {
+      platform = "Linux"; kind = "pc";
+    }
+    if (/Edg\//.test(ua)) browser = "Edge";
+    else if (/OPR\//.test(ua) || /Opera/.test(ua)) browser = "Opera";
+    else if (/SamsungBrowser/.test(ua)) browser = "Samsung";
+    else if (/Firefox\//.test(ua) || /FxiOS/.test(ua)) browser = "Firefox";
+    else if (/CriOS/.test(ua)) browser = "Chrome";
+    else if (/Chrome\//.test(ua)) browser = "Chrome";
+    else if (/Safari\//.test(ua)) browser = "Safari";
+    return { platform: platform, kind: kind, browser: browser, name: browser + " en " + platform };
+  }
+
+  async function registerDevice() {
+    if (!S.user || !navigator.onLine) return;
+    var dev = getDeviceId();
+    var info = detectDevice();
+    try {
+      await api("/rest/v1/devices?on_conflict=id", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify({
+          id: dev.id,
+          user_id: S.user.id,
+          name: info.name,
+          platform: info.platform,
+          kind: info.kind,
+          browser: info.browser,
+          ua: (navigator.userAgent || "").slice(0, 250),
+          last_seen: new Date().toISOString()
+        })
+      });
+      if (dev.fresh) logEvent("device_new", { name: info.name, kind: info.kind });
+    } catch (e) {}
+  }
+
   /* -------------------------------- inicio --------------------------------- */
   async function init() {
     var hadHash = consumeHash();
@@ -615,6 +681,14 @@
     S.profile = await loadProfile();
     buildChip();
     watchChip();
+
+    registerDevice();
+    if (!S._deviceVis) {
+      S._deviceVis = true;
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") registerDevice();
+      });
+    }
 
     if (!hadHash && !sessionStorage.getItem(LOGIN_FLAG)) {
       try { sessionStorage.setItem(LOGIN_FLAG, "1"); } catch (e) {}

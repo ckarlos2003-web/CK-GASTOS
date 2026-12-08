@@ -17,6 +17,7 @@ Guía de lo que ya quedó configurado y cómo funciona.
 - **Administrador.** La cuenta `ckarlos2003@gmail.com` es la única con rol `admin`.
   En el menú de su cuenta aparece “Panel de administración” (`admin.html`), donde ve:
   - cuántos usuarios hay y quiénes son,
+  - los equipos conectados (PC, laptop, tablet, Android, iPhone/iPad) y su última conexión,
   - cuándo entraron por última vez,
   - qué hicieron (entró, vinculó dispositivo, actualizó datos y con qué montos).
 
@@ -59,6 +60,7 @@ Ejecutado con `SUPABASE-AUTH.sql`:
 |---|---|
 | `profiles` | Correo, nombre, foto y rol (`user` / `admin`) de cada usuario. |
 | `user_data` | Todos los datos de la app de cada usuario, en un solo JSON. |
+| `devices` | Equipos que abrieron la app (PC, laptop, tablet, celular) y su última conexión. |
 | `activity_log` | Historial de accesos y cambios. |
 | `alerts` | Avisos (preparada para la siguiente etapa). |
 

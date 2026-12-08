@@ -20,7 +20,7 @@
   .btn{border:1px solid #2b4162;background:#101d33;color:#dbe7f7;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
   .btn:hover{background:#172944}
   .btn.primary{border-color:#1cbf9c;background:#073b36;color:#19d6a9}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
   .stat{background:linear-gradient(150deg,#10182a,#0c1427);border:1px solid var(--line);border-radius:14px;padding:16px}
   .stat span{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
   .stat strong{font-size:22px;letter-spacing:-.3px}
@@ -44,7 +44,7 @@
   .center h1{font-size:22px}
   .center p{color:var(--muted);font-size:13px;line-height:1.6;max-width:460px;margin:10px auto 20px}
   .deny{border-color:#7a2340}
-  @media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}header{flex-direction:column}.actions{width:100%}}
+  @media(max-width:700px){.stats{grid-template-columns:1fr 1fr}header{flex-direction:column}.actions{width:100%}}
 </style>
 </head>
 <body>
@@ -126,11 +126,25 @@
   }
   function device(ua) {
     ua = ua || "";
-    if (/Android|iPhone|iPad|Mobile/i.test(ua)) return "Celular";
-    return "PC";
+    var kind = "PC";
+    if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && /Mobile/i.test(ua))) kind = "Tablet iPad";
+    else if (/Android/i.test(ua)) kind = /Mobile/i.test(ua) ? "Celular Android" : "Tablet Android";
+    else if (/iPhone|iPod/i.test(ua)) kind = "Celular iPhone";
+    else if (/Windows/i.test(ua)) kind = "PC Windows";
+    else if (/Macintosh|Mac OS X/i.test(ua)) kind = "Mac";
+    else if (/Linux/i.test(ua)) kind = "PC Linux";
+    return kind;
+  }
+  function kindLabel(kind) {
+    return ({ celular: "Celular", tablet: "Tablet", laptop: "Laptop", pc: "PC" })[kind] || "PC";
   }
   function actionLabel(a) {
-    return ({ login: "Entró", data_update: "Actualizó datos", login_sync: "Vinculó dispositivo" })[a] || a;
+    return ({
+      login: "Entró",
+      data_update: "Actualizó datos",
+      login_sync: "Vinculó dispositivo",
+      device_new: "Equipo nuevo"
+    })[a] || a;
   }
 
   function show(html) {
@@ -199,6 +213,8 @@
     var rows = dataRes.ok ? await dataRes.json() : [];
     var logRes = await api("/rest/v1/activity_log?select=id,user_id,action,detail,created_at&order=created_at.desc&limit=200");
     var logs = logRes.ok ? await logRes.json() : [];
+    var devRes = await api("/rest/v1/devices?select=*&order=last_seen.desc&limit=100");
+    var devices = devRes.ok ? await devRes.json() : [];
 
     var byEmail = {};
     var dataAt = {};
@@ -224,6 +240,16 @@
         '<td>' + esc(fecha(u.created_at)) + '</td>' +
         '<td>' + esc(fecha(lastByUser[u.id])) + '</td>' +
         '<td>' + esc(fecha(dataAt[u.id])) + '</td>' +
+      '</tr>';
+    }).join("");
+
+    var deviceRows = devices.map(function (d) {
+      return '<tr>' +
+        '<td class="mail">' + esc(byEmail[d.user_id] || "—") + '</td>' +
+        '<td>' + esc(d.name || "Equipo") + '</td>' +
+        '<td><span class="chip">' + esc(kindLabel(d.kind)) + '</span></td>' +
+        '<td>' + esc(d.platform || "—") + '</td>' +
+        '<td class="muted" style="white-space:nowrap">' + esc(fecha(d.last_seen)) + '</td>' +
       '</tr>';
     }).join("");
 
@@ -265,6 +291,7 @@
       '</header>' +
       '<section class="stats">' +
         '<div class="stat"><span>Usuarios registrados</span><strong>' + users.length + '</strong></div>' +
+        '<div class="stat"><span>Equipos conectados</span><strong>' + devices.length + '</strong></div>' +
         '<div class="stat"><span>Actividad de hoy</span><strong class="muted" style="color:#31aee5">' + hoy + '</strong></div>' +
         '<div class="stat"><span>Última actividad</span><strong style="font-size:14px;line-height:1.5">' + esc(fecha(last)) + '</strong></div>' +
       '</section>' +
@@ -273,6 +300,13 @@
         '<div class="table-wrap"><table>' +
           '<thead><tr><th>Correo</th><th>Rol</th><th>Se registró</th><th>Última actividad</th><th>Datos actualizados</th></tr></thead>' +
           '<tbody>' + (userRows || '<tr><td colspan="5" class="muted">Todavía no hay usuarios.</td></tr>') + '</tbody>' +
+        '</table></div>' +
+      '</section>' +
+      '<section class="panel">' +
+        '<div class="panel-head"><div><h2>Equipos conectados</h2><p>PC, laptop, tablet y celulares que han abierto la app</p></div></div>' +
+        '<div class="table-wrap"><table>' +
+          '<thead><tr><th>Usuario</th><th>Equipo</th><th>Tipo</th><th>Sistema</th><th>Última conexión</th></tr></thead>' +
+          '<tbody>' + (deviceRows || '<tr><td colspan="5" class="muted">Todavía no hay equipos registrados.</td></tr>') + '</tbody>' +
         '</table></div>' +
       '</section>' +
       '<section class="panel">' +
