@@ -79,14 +79,57 @@ input,select,textarea{ color-scheme:dark; }
 }
 
 @media (min-width:701px) and (max-width:1024px){
-  .app-shell .topbar{ flex-wrap:wrap; gap:12px 16px; align-items:center; }
-  .app-shell .brand-group{ flex:1 1 340px; }
-  .app-shell .date-control{ margin-top:0; }
-  .app-shell #ck-user{ margin-left:auto; }
+  .app-shell .topbar{
+    display:grid !important;
+    grid-template-columns:auto minmax(0,1fr) 48px;
+    grid-template-areas:"menu brand user" "date date date";
+    align-items:center;
+    gap:12px 14px;
+    min-height:0 !important;
+    padding:14px !important;
+    padding-bottom:12px !important;
+    background:linear-gradient(180deg,rgba(13,22,40,.97),rgba(8,15,28,.93)) !important;
+    border:1px solid var(--v2-line) !important;
+    border-radius:18px;
+    box-shadow:0 12px 28px rgba(0,0,0,.25);
+  }
+  .app-shell .brand-group{ display:contents !important; }
+  .app-shell .modules-button{
+    grid-area:menu;
+    height:46px !important;
+    padding:0 15px !important;
+    white-space:nowrap;
+    border-radius:12px;
+  }
+  .app-shell .module-icon{ display:none !important; }
+  .app-shell .brand-group > div:last-child{ grid-area:brand; min-width:0; }
+  .app-shell .brand-group h1{
+    font-size:22px !important;
+    line-height:1.2 !important;
+    margin:0 !important;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .app-shell .brand-group p{ margin:3px 0 0 !important; font-size:12px !important; }
+  .app-shell .date-control{
+    grid-area:date;
+    width:100%;
+    margin:0 !important;
+    padding:9px 12px !important;
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    font-size:12px !important;
+    border-radius:12px;
+    background:#0a1424 !important;
+  }
+  .app-shell #ck-user{ grid-area:user; justify-self:end; margin:0 !important; }
+  .app-shell .ck-user-btn{ width:44px !important; height:44px !important; }
   .app-shell .charts-grid,
   .app-shell .dashboard-grid,
   .app-shell .annual-grid,
-  .app-shell .cards-layout{ grid-template-columns:1fr !important; }
+  .app-shell .cards-layout{ grid-template-columns:1fr !important; gap:16px !important; }
 }
 
 @media (max-width:700px){
