@@ -114,11 +114,13 @@ input,select,textarea{ color-scheme:dark; }
   .app-shell .brand-group p{ margin:3px 0 0 !important; font-size:12px !important; }
   .app-shell .date-control{
     grid-area:date;
-    width:100%;
+    width:fit-content;
+    min-width:280px;
+    justify-self:start;
     margin:0 !important;
-    padding:9px 12px !important;
+    padding:9px 14px !important;
     display:flex;
-    justify-content:center;
+    justify-content:flex-start;
     gap:6px;
     font-size:12px !important;
     border-radius:12px;
@@ -462,6 +464,9 @@ input,select,textarea{ color-scheme:dark; }
   /* la primera columna da el título de la tarjeta */
   table.ck-mobile td:first-child{
     grid-column:1 / -1;
+    flex-direction:row;
+    align-items:center;
+    gap:8px;
     padding:2px 0 7px !important;
     margin-bottom:3px;
     border-bottom:1px solid var(--v2-line-soft) !important;
@@ -469,6 +474,19 @@ input,select,textarea{ color-scheme:dark; }
     font-weight:800;
   }
   table.ck-mobile td:first-child::before{ display:none; }
+  table.ck-mobile td:first-child i{ margin-right:0 !important; }
+
+  table.ck-mobile tr:has(td.row-title.red) td:first-child{ color:#ff7a98; }
+  table.ck-mobile tr:has(td.row-title.yellow) td:first-child{ color:#ffd84d; }
+  table.ck-mobile tr:has(td.row-title.pink) td:first-child{ color:#ff8eac; }
+
+  /* nada se sale del ancho de la tarjeta */
+  table.ck-mobile td input,
+  table.ck-mobile td select,
+  table.ck-mobile td textarea{ width:100% !important; max-width:100% !important; min-width:0 !important; }
+  table.ck-mobile td .money-input,
+  table.ck-mobile td .money-input.balance-input{ width:100% !important; max-width:100% !important; }
+  table.ck-mobile td .money-input input{ width:100% !important; }
 
   /* textos largos ocupan toda la fila */
   table.ck-mobile td[data-ck-label="DETALLE"],
