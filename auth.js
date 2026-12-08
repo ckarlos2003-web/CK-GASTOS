@@ -328,7 +328,7 @@
     if (json === S.lastSeen) return;
     S.lastSeen = json;
     clearTimeout(S.pushTimer);
-    S.pushTimer = setTimeout(function () { push(false); }, PUSH_MS);
+    S.pushTimer = setTimeout(function () { push(true); }, PUSH_MS);
   }
 
   function startSync() {
