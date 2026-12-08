@@ -572,6 +572,17 @@ input,select,textarea{ color-scheme:dark; }
     text-align:left !important;
   }
   table.ck-mobile.ck-list td:first-child::before{ display:none; }
+  table.ck-mobile.ck-list td:first-child i{ color:#7fb6e2; }
+  table.ck-mobile.ck-list td[data-ck-label="MOVILIDAD"]::before{ color:#17d8aa; }
+  table.ck-mobile.ck-list td[data-ck-label="DESAY MENU L-V"]::before{ color:#ffd84d; }
+  table.ck-mobile.ck-list td[data-ck-label="MENU SABA"]::before{ color:#ffa06b; }
+  table.ck-mobile.ck-list td[data-ck-label="TOTALES"]{
+    margin-top:2px;
+    padding-top:8px !important;
+    border-top:1px solid var(--v2-line) !important;
+    font-size:14px !important;
+  }
+  table.ck-mobile.ck-list td[data-ck-label="TOTALES"]::before{ color:#cfe0f5; }
   table.ck-mobile.ck-list td:last-child{ font-weight:800; }
   table.ck-mobile.ck-list td .money-input{
     width:58% !important;
