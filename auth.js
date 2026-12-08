@@ -349,6 +349,16 @@
     setTimeout(pull, 2500);
   }
 
+  // Registra la vinculación de un equipo como máximo una vez cada 10 min.
+  function logSyncOnce(mode) {
+    try {
+      var t = parseInt(sessionStorage.getItem("ck-auth-sync-log-at") || "0", 10) || 0;
+      if (Date.now() - t < 600000) return;
+      sessionStorage.setItem("ck-auth-sync-log-at", String(Date.now()));
+    } catch (e) {}
+    logEvent("login_sync", { mode: mode });
+  }
+
   async function initialSync() {
     var row = null;
     try { row = await getRemote(); } catch (e) {}
@@ -370,7 +380,7 @@
         var merged = applyData(row.data);
         S.lastSeen = canon(merged);
         try { localStorage.setItem(LINKED_KEY, "1"); } catch (e) {}
-        if (localHasData) logEvent("login_sync", { mode: "download" });
+        if (localHasData) logSyncOnce("download");
         // Si este dispositivo tenía claves que la nube no tenía, se suben
         // para que todos los equipos queden igual y no se entre en bucle.
         var extra = canon(merged) !== canon(row.data);
