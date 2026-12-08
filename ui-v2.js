@@ -23,7 +23,7 @@
       var heads = [];
       var headCells = table.tHead.rows[0].cells;
       for (var h = 0; h < headCells.length; h++) {
-        heads.push((headCells[h].innerText || "").replace(/\s+/g, " ").trim());
+        heads.push((headCells[h].innerText || "").replace(/\s+/g, " ").replace(/\s*[×✕]\s*$/, "").trim());
       }
 
       table.classList.add("ck-mobile");
@@ -48,6 +48,18 @@
           offset += cell.colSpan || 1;
         }
       }
+
+      // El "Cuadro de Control de Gastos" tiene una primera columna con el
+      // nombre del indicador: en el celular se muestra como lista ordenada
+      // (indicador arriba y cada cuenta en su propia línea).
+      try {
+        if (table.tBodies.length && table.tBodies[0].rows.length) {
+          var first = table.tBodies[0].rows[0].cells[0];
+          if (first && /(^|\s)row-title(\s|$)/.test(first.className || "")) {
+            table.classList.add("ck-list");
+          }
+        }
+      } catch (e) {}
     }
   }
 
