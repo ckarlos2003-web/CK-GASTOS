@@ -385,17 +385,31 @@
     if (row && row.data && Object.keys(row.data).length) {
       S.lastRemoteAt = Date.parse(row.updated_at) || 0;
       if (canon(row.data) !== canon(local)) {
-        var merged = applyData(row.data);
-        S.lastSeen = canon(merged);
-        try { localStorage.setItem(LINKED_KEY, "1"); } catch (e) {}
-        if (localHasData) logSyncOnce("download");
-        // Si este dispositivo tenía claves que la nube no tenía, se suben
-        // para que todos los equipos queden igual y no se entre en bucle.
-        var extra = canon(merged) !== canon(row.data);
-        var pushed = extra ? await push(true) : true;
-        if (pushed && reloadSoon()) return;
+        var applied = "";
+        try { applied = sessionStorage.getItem("ck-auth-applied") || ""; } catch (e) {}
+        if (applied === "1") {
+          // La nube ya se aplicó en la carga anterior; ahora se sube el
+          // estado tal como lo dejó la app para que todos coincidan.
+          try { sessionStorage.removeItem("ck-auth-applied"); } catch (e) {}
+          var okPush = await push(true);
+          if (okPush) {
+            try { sessionStorage.setItem("ck-auth-reload-count", "0"); } catch (e) {}
+          }
+        } else {
+          var merged = applyData(row.data);
+          S.lastSeen = canon(merged);
+          try { sessionStorage.setItem("ck-auth-applied", "1"); } catch (e) {}
+          try { localStorage.setItem(LINKED_KEY, "1"); } catch (e) {}
+          if (localHasData) logSyncOnce("download");
+          // Si este dispositivo tenía claves que la nube no tenía, se suben
+          // para que todos los equipos queden igual y no se entre en bucle.
+          var extra = canon(merged) !== canon(row.data);
+          var pushed = extra ? await push(true) : true;
+          if (pushed && reloadSoon()) return;
+        }
       } else {
         try { sessionStorage.setItem("ck-auth-reload-count", "0"); } catch (e) {}
+        try { sessionStorage.removeItem("ck-auth-applied"); } catch (e) {}
       }
       try { localStorage.setItem(LINKED_KEY, "1"); } catch (e) {}
     } else if (localHasData) {
