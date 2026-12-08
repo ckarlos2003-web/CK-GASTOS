@@ -75,18 +75,26 @@
     return out;
   }
 
+  // Mezcla lo que viene de la nube con lo que ya hay en este dispositivo.
+  // Los valores remotos mandan, pero las claves que solo existen aquí se
+  // conservan (así no se pierde nada creado sin conexión).
   function applyData(data) {
-    if (!data || typeof data !== "object") return;
+    var out = collect();
+    if (data && typeof data === "object") {
+      Object.keys(data).forEach(function (k) {
+        if (k.indexOf(PREFIX) === 0) out[k] = data[k];
+      });
+    }
     S.applying = true;
     try {
-      Object.keys(data).forEach(function (k) {
-        if (k.indexOf(PREFIX) !== 0) return;
-        var v = data[k];
+      Object.keys(out).forEach(function (k) {
+        var v = out[k];
         localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
       });
     } finally {
       S.applying = false;
     }
+    return out;
   }
 
   function clearAppData() {
@@ -238,10 +246,10 @@
   }
 
   async function push(force) {
-    if (!S.user || S.busy) return;
+    if (!S.user || S.busy) return false;
     var data = collect();
     var json = canon(data);
-    if (!force && S.lastSeen === json) return;
+    if (!force && S.lastSeen === json) return true;
     S.busy = true;
     try {
       var res = await api("/rest/v1/user_data?on_conflict=user_id", {
@@ -258,8 +266,10 @@
       S.lastSeen = json;
       if (row && row.updated_at) S.lastRemoteAt = Date.parse(row.updated_at) || S.lastRemoteAt;
       maybeLogUpdate(data);
+      return true;
     } catch (e) {
       console.warn("[cuenta] guardar:", e.message);
+      return false;
     } finally {
       S.busy = false;
     }
@@ -275,9 +285,10 @@
   function reloadSoon() {
     var n = 0;
     try { n = parseInt(sessionStorage.getItem("ck-auth-reload-count") || "0", 10) || 0; } catch (e) {}
-    if (n >= 2) return;
+    if (n >= 2) return false;
     try { sessionStorage.setItem("ck-auth-reload-count", String(n + 1)); } catch (e) {}
     setTimeout(function () { location.reload(); }, 700);
+    return true;
   }
 
   async function pull() {
@@ -297,12 +308,14 @@
         return;
       }
       if (userIsBusy()) { S.pendingPull = true; return; }
-      applyData(row.data || {});
+      var merged = applyData(row.data || {});
       S.lastRemoteAt = remoteAt;
-      S.lastSeen = remoteJson;
+      S.lastSeen = canon(merged);
       S.pendingPull = false;
+      var extra = canon(merged) !== canon(row.data || {});
+      var pushed = extra ? await push(true) : true;
+      if (pushed && reloadSoon()) return;
       try { sessionStorage.setItem("ck-auth-reload-count", "0"); } catch (e) {}
-      reloadSoon();
     } catch (e) {
       console.warn("[cuenta] traer:", e.message);
     }
@@ -354,12 +367,17 @@
     if (row && row.data && Object.keys(row.data).length) {
       S.lastRemoteAt = Date.parse(row.updated_at) || 0;
       if (canon(row.data) !== canon(local)) {
-        applyData(row.data);
+        var merged = applyData(row.data);
+        S.lastSeen = canon(merged);
         try { localStorage.setItem(LINKED_KEY, "1"); } catch (e) {}
         if (localHasData) logEvent("login_sync", { mode: "download" });
+        // Si este dispositivo tenía claves que la nube no tenía, se suben
+        // para que todos los equipos queden igual y no se entre en bucle.
+        var extra = canon(merged) !== canon(row.data);
+        var pushed = extra ? await push(true) : true;
+        if (pushed && reloadSoon()) return;
+      } else {
         try { sessionStorage.setItem("ck-auth-reload-count", "0"); } catch (e) {}
-        setTimeout(function () { location.reload(); }, 500);
-        return;
       }
       try { localStorage.setItem(LINKED_KEY, "1"); } catch (e) {}
     } else if (localHasData) {
