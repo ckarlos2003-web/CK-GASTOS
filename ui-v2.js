@@ -14,6 +14,12 @@
       var table = tables[i];
       if (!table.tHead || !table.tHead.rows.length) continue;
 
+      var bodyRows = table.tBodies.length ? table.tBodies[0].rows : [];
+      // En el panel de administración el historial puede tener cientos de
+      // eventos: ahí conviene una tabla compacta con desplazamiento, no una
+      // tarjeta enorme por cada evento.
+      if (/admin\.html/i.test(location.pathname) && bodyRows.length > 30) continue;
+
       var heads = [];
       var headCells = table.tHead.rows[0].cells;
       for (var h = 0; h < headCells.length; h++) {
@@ -22,7 +28,7 @@
 
       table.classList.add("ck-mobile");
 
-      var rows = table.tBodies.length ? table.tBodies[0].rows : [];
+      var rows = bodyRows;
       for (var r = 0; r < rows.length; r++) {
         var cells = rows[r].cells;
         var offset = 0;
