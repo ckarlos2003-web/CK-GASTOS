@@ -30,8 +30,10 @@
 
       var rows = bodyRows;
       for (var r = 0; r < rows.length; r++) {
-        var cells = rows[r].cells;
+        var row = rows[r];
+        var cells = row.cells;
         var offset = 0;
+        var hasField = false;
         for (var c = 0; c < cells.length; c++) {
           var cell = cells[c];
           var label = "";
@@ -45,8 +47,10 @@
           if (cell.getAttribute("data-ck-label") !== label) {
             cell.setAttribute("data-ck-label", label);
           }
+          if (cell.querySelector("input, select, textarea")) hasField = true;
           offset += cell.colSpan || 1;
         }
+        row.classList.add(hasField ? "ck-inputs" : "ck-values");
       }
 
       // El "Cuadro de Control de Gastos" tiene una primera columna con el

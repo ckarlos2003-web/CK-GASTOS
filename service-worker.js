@@ -1,4 +1,4 @@
-// v3: la app se puede instalar, pero siempre abre la versión nueva de Vercel.
+// v4: la app se puede instalar, pero siempre abre la versión nueva de Vercel.
 self.addEventListener("install", function () {
   self.skipWaiting();
 });

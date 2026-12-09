@@ -584,6 +584,52 @@ input,select,textarea{ color-scheme:dark; }
   }
   table.ck-mobile.ck-list td[data-ck-label="TOTALES"]::before{ color:#cfe0f5; }
   table.ck-mobile.ck-list td:last-child{ font-weight:800; }
+
+  /* Filas de solo lectura: las tres cuentas se ven como una mini tabla,
+     igual que en la computadora (cuenta arriba, valor debajo). */
+  table.ck-mobile.ck-list tr.ck-values{
+    display:grid !important;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:4px 8px;
+  }
+  table.ck-mobile.ck-list tr.ck-values td{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    gap:3px;
+    padding:4px 0 !important;
+    border:0 !important;
+  }
+  table.ck-mobile.ck-list tr.ck-values td::before{
+    flex:none;
+    font-size:8.5px !important;
+    line-height:1.25;
+    letter-spacing:.5px;
+  }
+  table.ck-mobile.ck-list tr.ck-values td:first-child{
+    grid-column:1 / -1;
+    display:block !important;
+    padding:0 0 8px !important;
+    margin-bottom:2px;
+    border-bottom:1px solid var(--v2-line) !important;
+    font-size:14px !important;
+    font-weight:800;
+    text-align:left !important;
+  }
+  table.ck-mobile.ck-list tr.ck-values td:nth-child(5){
+    grid-column:1 / -1;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    margin-top:2px;
+    padding-top:8px !important;
+    border-top:1px solid var(--v2-line) !important;
+    font-size:14px !important;
+  }
+  table.ck-mobile.ck-list tr.ck-values td .day-pill{
+    font-size:11px !important;
+    padding:4px 8px !important;
+  }
   table.ck-mobile.ck-list td .money-input{
     width:58% !important;
     max-width:58% !important;
