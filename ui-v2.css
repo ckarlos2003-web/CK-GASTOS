@@ -572,7 +572,11 @@ input,select,textarea{ color-scheme:dark; }
     text-align:left !important;
   }
   table.ck-mobile.ck-list td:first-child::before{ display:none; }
-  table.ck-mobile.ck-list td:first-child i{ color:#7fb6e2; }
+  /* En algunos celulares los iconos diminutos se ven como cajas vacías:
+     el título queda más limpio sin ellos. */
+  table.ck-mobile.ck-list td:first-child i{ display:none !important; }
+  /* Las filas que no tienen total ya no muestran la franja "TOTALES –". */
+  table.ck-mobile.ck-list td[data-ck-label="TOTALES"].muted{ display:none !important; }
   table.ck-mobile.ck-list td[data-ck-label="MOVILIDAD"]::before{ color:#17d8aa; }
   table.ck-mobile.ck-list td[data-ck-label="DESAY MENU L-V"]::before{ color:#ffd84d; }
   table.ck-mobile.ck-list td[data-ck-label="MENU SABA"]::before{ color:#ffa06b; }
