@@ -526,14 +526,8 @@ react/cjs/react-jsx-runtime.production.js:
         }
       });
     }
-    function programar() { window.setTimeout(recalcularSabado, 30); }
-    window.addEventListener('load', programar);
-    document.addEventListener('input', programar, true);
-    new MutationObserver(programar).observe(document.getElementById('root'), { childList: true, subtree: true, characterData: true });
-    /* Ejecuta también al abrir, incluso si la vista ya terminó de cargar. */
-    programar();
-    window.setTimeout(recalcularSabado, 150);
-    window.setTimeout(recalcularSabado, 600);
+    /* Sin observadores ni temporizadores: el motor de React ya mantiene
+       actualizado el cuadro de control. */
   }());
 </script>
 <script>
