@@ -23,7 +23,7 @@
   <meta name="theme-color" content="#030817">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="ui-v2.css?v=20261209a">
+  <link rel="stylesheet" href="ui-v2.css?v=20261209b">
   <script src="ui-v2.js?v=20261209a" defer></script>
 </head>
 <script>
@@ -171,7 +171,12 @@ react/cjs/react-jsx-runtime.production.js:
     function n(v) { return Math.max(0, Number(v || 0)); }
     function soles(v) { return 'S/ ' + n(v).toFixed(2); }
     function safe(v) { return String(v || '').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-    function today() { return new Date().toISOString().slice(0, 10); }
+    function today() {
+      /* Fecha local, no UTC: después de las 19:00 en Perú el ISO ya es el
+         día siguiente y el préstamo nacía con fecha de mañana. */
+      var d = new Date(), p = function (x) { return String(x).padStart(2, '0'); };
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
     function parts(x) {
       var fixed = x.fixedInterest !== undefined ? n(x.fixedInterest) : n(x.interest);
       var rate = n(x.rate);
@@ -594,21 +599,29 @@ react/cjs/react-jsx-runtime.production.js:
       if (!principal) return;
       var activador = principal.querySelector('.modules-button');
       if (!activador) return;
-      activador.click();
-      window.setTimeout(function () {
-        var menu = document.querySelector('.module-menu');
-        if (!menu) return;
-        var candidatos = menu.querySelectorAll('button');
-        for (var i = 0; i < candidatos.length; i += 1) {
-          var boton = candidatos[i], texto = (boton.textContent || '').toLowerCase();
-          var coincide = (destino === 'dashboard' && texto.indexOf('dashboard') !== -1) ||
-            (destino === 'control' && texto.indexOf('control de gastos') !== -1) ||
-            (destino === 'loans' && boton.hasAttribute('data-open-loans')) ||
-            (destino === 'food' && boton.hasAttribute('data-open-food')) ||
-            (destino === 'interbank' && texto.indexOf('interbank') !== -1);
-          if (coincide) { boton.click(); return; }
+      /* React puede tardar en dibujar el menú después de cerrar una vista
+         externa. Antes se esperaban 40 ms fijos; si no llegaba, el toque se
+         perdía y el usuario quedaba en Control de Gastos. Ahora se reintenta
+         hasta 1.6 s y solo se abre si todavía no está abierto. */
+      if (!principal.querySelector('.module-menu')) activador.click();
+      var intentos = 20;
+      (function buscar() {
+        var menu = principal.querySelector('.module-menu');
+        if (menu) {
+          var candidatos = menu.querySelectorAll('button');
+          for (var i = 0; i < candidatos.length; i += 1) {
+            var boton = candidatos[i], texto = (boton.textContent || '').toLowerCase();
+            var coincide = (destino === 'dashboard' && texto.indexOf('dashboard') !== -1) ||
+              (destino === 'control' && texto.indexOf('control de gastos') !== -1) ||
+              (destino === 'loans' && boton.hasAttribute('data-open-loans')) ||
+              (destino === 'food' && boton.hasAttribute('data-open-food')) ||
+              (destino === 'interbank' && texto.indexOf('interbank') !== -1);
+            if (coincide) { boton.click(); return; }
+          }
         }
-      }, 40);
+        intentos -= 1;
+        if (intentos > 0) window.setTimeout(buscar, 80);
+      }());
     }
     document.addEventListener('click', function (evento) {
       var seleccion = evento.target.closest && evento.target.closest('[data-mf-dest]');

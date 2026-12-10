@@ -427,8 +427,10 @@ input,select,textarea{ color-scheme:dark; }
   }
 }
 
-/* --------------------- tablas como tarjetas (móvil) -------------------- */
-@media (max-width:700px){
+/* ------------- tablas como tarjetas (móvil y tablet vertical) ----------- */
+/* La tabla de 5 columnas mide ~940 px: por debajo de 1024 px se convierte
+   en tarjetas para que no se corte la columna MENU SABA ni TOTALES. */
+@media (max-width:1023px){
   table.ck-mobile{
     display:block !important;
     width:100% !important;
