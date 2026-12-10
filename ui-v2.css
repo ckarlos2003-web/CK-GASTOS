@@ -652,6 +652,32 @@ input,select,textarea{ color-scheme:dark; }
   }
 }
 
+/* ------------------- módulos externos en móvil/tablet ------------------ */
+/* Solo Interbank tiene vista detallada. El alta de tarjetas sin vista
+   ofrecía una opción que no hacía nada, así que se retira del menú. */
+.module-menu .add-card{ display:none !important; }
+
+@media (max-width:1023px){
+  /* Préstamos: el estado de pago y la acción necesitan toda la fila. */
+  table.loans-table tr{ align-items:start; }
+  table.loans-table td[data-ck-label="ESTADO DE PAGO"],
+  table.loans-table td[data-ck-label="FECHA PAGO"]{ grid-column:1 / -1; }
+  table.loans-table td[data-ck-label="ESTADO DE PAGO"]{
+    margin-top:4px;
+    padding-top:8px !important;
+    border-top:1px dashed var(--v2-line-soft) !important;
+  }
+  table.loans-table .payment-choice{ flex-direction:row !important; flex-wrap:wrap; gap:8px 16px; }
+  table.loans-table .payment-choice label{ font-size:12px; }
+  table.loans-table td[data-ck-label="ACCIÓN"]{ grid-column:1 / -1; align-items:flex-end !important; }
+  table.loans-table td[data-ck-label="DÍAS SIN PAGAR"]{ font-weight:800; }
+  table.loans-table td button.loan-delete-clean{ min-width:38px; min-height:38px; font-weight:900; }
+
+  /* Compras: el botón de eliminar queda alineado a la derecha. */
+  table td[data-ck-label="ACCIÓN"]{ align-items:flex-end !important; }
+  table td button.food-delete{ min-width:38px; min-height:38px; font-weight:900; }
+}
+
 /* ------------------------- panel de admin ----------------------------- */
 @media (max-width:700px){
   .wrap{ padding-top:18px !important; padding-bottom:calc(36px + var(--v2-safe-bottom)) !important; }
