@@ -34,7 +34,12 @@
       return typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(valor) && !isNaN(new Date(valor + 'T00:00:00').getTime());
     }
     try {
-      var hoy = new Date();
+      /* Corte diario a las 6:00 PM: desde esa hora el día operativo es el siguiente.
+         Así el saldo se renueva al terminar la jornada, sin esperar la medianoche. */
+      var HORA_CORTE = 18;
+      var ahora = new Date();
+      var hoy = new Date(ahora.getTime());
+      if (hoy.getHours() >= HORA_CORTE) hoy.setDate(hoy.getDate() + 1);
       var hoyISO = [hoy.getFullYear(), String(hoy.getMonth() + 1).padStart(2, '0'), String(hoy.getDate()).padStart(2, '0')].join('-');
       function isoFecha(fecha) {
         return [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, '0'), String(fecha.getDate()).padStart(2, '0')].join('-');
@@ -84,6 +89,28 @@
     } catch (error) {
       console.warn('No se pudo actualizar la fecha del control.', error);
     }
+  }());
+
+  /* Si la app queda abierta, se refresca sola al llegar la hora de corte. */
+  (function () {
+    var HORA_CORTE = 18;
+    function fechaOperativa() {
+      var fecha = new Date();
+      if (fecha.getHours() >= HORA_CORTE) fecha.setDate(fecha.getDate() + 1);
+      return [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, '0'), String(fecha.getDate()).padStart(2, '0')].join('-');
+    }
+    var diaActual = fechaOperativa();
+    var pendiente = false;
+    function revisarCorte() {
+      var diaSiguiente = fechaOperativa();
+      if (diaSiguiente !== diaActual) {
+        diaActual = diaSiguiente;
+        pendiente = true;
+      }
+      if (pendiente && document.visibilityState === 'visible') location.reload();
+    }
+    setInterval(revisarCorte, 30000);
+    document.addEventListener('visibilitychange', revisarCorte);
   }());
 </script>
 <body>
